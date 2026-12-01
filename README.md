@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/readme/hero.png" alt="System Atlas: a system drawn as a graph. Nodes on rings in nine tier colours, a bright centre, dashed edges and one closed loop." width="100%">
+  <img src="docs/readme/hero.png" alt="System Atlas: a system drawn as a graph. Each node is one coloured dot, a bright centre, dotted edges and one closed loop." width="100%">
 </p>
 
 # System Atlas
@@ -16,82 +16,90 @@ The data shipped here is an invented example, the notebook of a fictional cerami
 
 ## Run it
 
-It is a static site with no build step and no packages. The page fetches its data, so serve the folder:
+No build step and no packages. The page fetches its data, so it has to be served:
 
 ```bash
-# Node (bundled server, port 8765 or $PORT)
-node serve.js
-
-# Python
-python3 -m http.server 8080
-
-# Node
-npx serve .
+git clone https://github.com/vnicolescu/system-atlas.git
+cd system-atlas
+node serve.js          # http://127.0.0.1:8765, or set PORT
 ```
 
-No build step. No npm dependencies. Cytoscape and its cola layout load from a CDN, so the page needs a network connection.
+Any static server works as well (`python3 -m http.server 8080`). The graph library and the fonts load from a CDN, so the page needs a network connection. The scripts are pinned to a version and carry integrity hashes.
 
-## Deploy to Netlify
+`serve.js` listens on your own machine only. Set `HOST` if you want it reachable from elsewhere, and know that it then serves this folder to whoever can reach it.
 
-Drag-and-drop the project folder into Netlify's deploy UI, or use the CLI:
+## Reading the graph
 
-```bash
-netlify deploy --prod --dir .
-```
+- **The colour of a node** is its tier.
+- **The colour of an edge** is what it does: reads, writes, surfaces, compresses-to, grounds-in, feeds, refreshes, enables, self-improvement.
+- **Dots moving along an edge** show which way the information flows.
+- **A halo behind a node** marks the few that the sample sets apart: the centre, the digest that everything is compressed into, and the upkeep cycle.
+- **A closed loop** in the left panel lights up its whole circuit when you click it and dims the rest.
 
-## File structure
-
-```
-system-atlas/
-├── index.html          # shell + layout
-├── style.css           # typography, palette, tier colors
-├── atlas.js            # Cytoscape setup, flow animation, interactions
-├── icons.js           # node icon glyphs
-├── serve.js           # minimal static server
-├── data/
-│   └── atlas.json      # the 24 nodes + edges + loops
-└── README.md
-```
-
-## Visual grammar
-
-- **Tier color** on each node signals the architectural layer.
-- **Edge color** signals the relationship type (reads, writes, surfaces, compresses-to, grounds-in, feeds, refreshes, enables, self-improvement).
-- **Flowing dashes** on edges show direction of information flow, animated continuously.
-- **Pulsing border** on the Digest node: the heartbeat of working memory.
-- **Soft glow** on the hero node (the assistant): the synthesizing entity.
-- **Rhythmic halo** on the upkeep node: the self-healing cycle.
-- **Closed loops** (work loop, memory loop, self-improvement loop) can be emphasized by clicking entries in the left legend.
-
-## Interactions
-
-- **Hover** a node → one-line identity tooltip.
-- **Click** a node → detail panel opens on the right, showing description + connected edges + live-source pointer (for expandable nodes).
-- **Drag** any node to rearrange.
-- **Scroll / pinch** to zoom.
-- **Click empty space** or press `Escape` → deselect.
-- **Reset layout** in header → re-runs the layout from scratch.
-- **Click a loop** in the left legend → highlights the full circuit, dims everything else.
-
-## Not built yet
-
-- Mode toggle: render the same graph as pyramid, tree, or organism. Same nodes, different geometric affordances.
-- Live expansion: click the index node and see its pages expand inline, pulled from the file named in the node's `expand` field.
-- Dashboard integration: serve the JSON from a live endpoint at `/api/atlas.json` that scans the filesystem on request. 
-- Search: type a name, highlight matching nodes.
-- Loop particle overlays: canvas layer over the graph that sends a traveling dot around each closed loop's circuit. Higher-polish version of the current edge-flow animation.
-
-## Authoring
-
-The node + edge set lives in `data/atlas.json`. To add or rename a node, edit that file. The renderer re-reads it on page load. Tier colors live in two places: `atlas.json` (for legend) and `style.css` (`:root` CSS vars). Keep them in sync.
-
-Style tokens (typography, spacing, tier palette) are defined in `style.css` under `:root`.
+Hover a node for one line about it. Click it for its description and its edges. Drag a node to move it. The nodes on the outer ring stay where they are, and dragging the centre moves the whole graph. Scroll to zoom. Press Escape or click empty space to let go. "Reset layout" runs the layout again.
 
 ## Put in your own system
 
-Edit `data/atlas.json`. It has four lists: `tiers`, `nodes`, `edges` and `loops`. A node names its tier and an icon from `icons.js`. An edge names its type, one of the nine in the legend.
+Edit `data/atlas.json`. It has four lists.
 
-One limit: `atlas.js` places a few nodes by their id (the centre, the hubs, the outer ring). If you rename those, change the ids at the top of `atlas.js` as well.
+| List | Each entry |
+|---|---|
+| `tiers` | an id from 1 to 9, a name, a colour, a description |
+| `nodes` | an id, a label, its tier, an icon name from `icons.js`, a description |
+| `edges` | a source, a target, a type from the nine above |
+| `loops` | an id, a label, a description, and a path of node ids |
+
+Then check it:
+
+```bash
+node tools/validate.js data/atlas.json
+# ok: 24 nodes, 43 edges, 9 tiers, 3 loops
+```
+
+The checker names every edge that points at a missing node, every unknown tier, icon or edge type, and every step of a loop that has no edge under it.
+
+One limit: `atlas.js` places a few nodes by their id: the centre, the hubs and the outer ring. The ids are in constants near the top of that file (`HERO_NODES`, `HUB_NODES`, `MEMBRANE_IDS`). If you rename those nodes, change the ids there too. The checker tells you when one is missing.
+
+## If a script or a model writes the data
+
+A graph like this is tempting to generate: have an agent read your folders and write `atlas.json` every night. That works, and two things make it safe.
+
+- **Text from the data file is shown as text.** Labels and descriptions are escaped before they reach the page. A description that contains a script tag is displayed and never run.
+- **Run the checker before you publish.** A generated file with a wrong id draws a broken graph without complaining. `tools/validate.js` exits with an error, so a scheduled job can stop there.
+
+A sketch of such a job: one step where the agent writes the file, one step where the checker passes or the old file stays.
+
+```
+0 6 * * *  cd /path/to/system-atlas && node tools/validate.js data/atlas.next.json && mv data/atlas.next.json data/atlas.json
+```
+
+The step that writes `atlas.next.json` is yours and is not included. Give the agent that writes it the right to write that one file, and nothing more. What it reads on the way is your own material, and some of it was written by other people.
+
+## Files
+
+```
+system-atlas/
+├── index.html        the page
+├── style.css         type and colours
+├── atlas.js          the graph, the layout, the interactions
+├── icons.js          the node icons
+├── serve.js          a small static server for this folder
+├── data/atlas.json   the system: tiers, nodes, edges, loops
+├── tools/validate.js checks a data file
+└── tests/            node tests/index.js
+```
+
+## Tested
+
+`node tests/index.js` runs 15 tests: the server (it serves only files inside its folder, refuses dotfiles and links that point outside, and answers a malformed address with an error where it used to crash), the escaping of data, and the checker against the shipped data and a broken copy.
+
+I looked at the page in a browser with the sample data. I did not test it with a large graph or on a phone.
+
+## Not built
+
+- Other shapes for the same graph: a pyramid, a tree.
+- Search by name.
+- Reading the data from a live endpoint.
 
 ## Licence
 

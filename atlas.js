@@ -9,6 +9,25 @@
 
   const Icons = window.AtlasIcons; // from icons.js
 
+  // atlas.json may be written by hand, a script or a model: treat every
+  // string in it as untrusted. Anything that goes into innerHTML passes esc().
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  // A node whose tier is missing or not in "tiers" has no colour or place.
+  // Skip it and say so in the console, like an edge with an unknown
+  // endpoint below; tools/validate.js names it as an error.
+  function knownTierNodes(nodes, tierById) {
+    return nodes.filter(n => {
+      const ok = tierById.has(n.tier);
+      if (!ok) console.warn(`atlas: node ${n.id} skipped (unknown tier ${JSON.stringify(n.tier)})`);
+      return ok;
+    });
+  }
+
   // --------------------------------------------------------
   // 1. Load data
   // --------------------------------------------------------
@@ -20,9 +39,10 @@
   const atlas = await atlasResp.json();
 
   const tierById = new Map(atlas.tiers.map(t => [t.id, t]));
+  const nodes = knownTierNodes(atlas.nodes, tierById);
 
   document.getElementById('meta-generated').textContent = `Generated ${atlas.generated}`;
-  document.getElementById('meta-nodes').textContent = `${atlas.nodes.length} nodes · ${atlas.tiers.length} tiers`;
+  document.getElementById('meta-nodes').textContent = `${nodes.length} nodes · ${atlas.tiers.length} tiers`;
 
   // --------------------------------------------------------
   // 2. Populate legend — with grouping
@@ -46,7 +66,12 @@
       const t = tierById.get(tid);
       if (!t) return;
       const li = document.createElement('li');
-      li.innerHTML = `<span class="tier-swatch" style="background:${t.color}"></span><span>${t.name}</span>`;
+      const sw = document.createElement('span');
+      sw.className = 'tier-swatch';
+      sw.style.background = String(t.color);  // the browser drops an invalid colour
+      const nm = document.createElement('span');
+      nm.textContent = t.name;
+      li.append(sw, nm);
       li.title = t.description;
       legendList.appendChild(li);
     });
@@ -66,7 +91,7 @@
     edgeLegendList.appendChild(header);
     group.types.forEach(t => {
       const li = document.createElement('li');
-      li.innerHTML = `<span class="edge-swatch edge-${t}"></span> ${t}`;
+      li.innerHTML = `<span class="edge-swatch edge-${esc(t)}"></span> ${esc(t)}`;
       edgeLegendList.appendChild(li);
     });
   });
@@ -75,7 +100,7 @@
   atlas.loops.forEach(loop => {
     const li = document.createElement('li');
     li.dataset.loopId = loop.id;
-    li.innerHTML = `<span class="loop-label">${loop.label}</span>`;
+    li.innerHTML = `<span class="loop-label">${esc(loop.label)}</span>`;
     li.title = loop.description;
     loopList.appendChild(li);
   });
@@ -133,10 +158,10 @@
     'self-improvement': 0.60
   };
 
-  atlas.nodes.forEach(n => {
+  nodes.forEach(n => {
     const tier = tierById.get(n.tier);
     const size = nodeSize(n.id);
-    const iconUri = Icons.iconDataUri(n.icon || 'sparkles', PAPER);
+    const iconUri = Icons.iconDataUri(n.icon || 'sparkles', PAPER) || Icons.iconDataUri('sparkles', PAPER);
     elements.push({
       group: 'nodes',
       data: {
@@ -174,11 +199,10 @@
         target: e.target,
         type: e.type,
         flow: !!e.flow,
-        loop: e.loop || null,
         flowSpeed: speed,
         dashOffset: 0
       },
-      classes: `edge-${e.type}${e.loop ? ' in-loop' : ''}`
+      classes: `edge-${e.type}`
     });
   });
 
@@ -187,13 +211,7 @@
   //   - Outer shell: membrane nodes at radius ~500 from the hero node
   //   - Inner shell: everything else at radius ~180 from the hero node
   //   - Ring: consecutive membrane nodes kept ~530 apart (even spacing)
-  const MEMBRANE_IDS_INIT = [
-    'view-chat',
-    'view-wiki',
-    'view-board',
-    'view-shell',
-    'outside-services'
-  ];
+  //   (the membrane ids are MEMBRANE_IDS in section 4)
 
   // Amplify structural-edge influence by adding N copies of each.
   // cola.js treats each cytoscape edge as an independent spring; N copies
@@ -202,7 +220,7 @@
   const STRUCTURAL_COPIES = 4;
 
   // Radial-outer: the hero node → each membrane
-  MEMBRANE_IDS_INIT.forEach((mid, i) => {
+  MEMBRANE_IDS.forEach((mid, i) => {
     for (let c = 0; c < STRUCTURAL_COPIES; c++) {
       elements.push({
         group: 'edges',
@@ -219,9 +237,9 @@
     }
   });
   // Adjacent chord: consecutive membrane nodes (short chord of pentagon)
-  for (let i = 0; i < MEMBRANE_IDS_INIT.length; i++) {
-    const a = MEMBRANE_IDS_INIT[i];
-    const b = MEMBRANE_IDS_INIT[(i + 1) % MEMBRANE_IDS_INIT.length];
+  for (let i = 0; i < MEMBRANE_IDS.length; i++) {
+    const a = MEMBRANE_IDS[i];
+    const b = MEMBRANE_IDS[(i + 1) % MEMBRANE_IDS.length];
     for (let c = 0; c < STRUCTURAL_COPIES; c++) {
       elements.push({
         group: 'edges',
@@ -238,9 +256,9 @@
     }
   }
   // Long chord / diagonal: non-adjacent membrane pairs
-  for (let i = 0; i < MEMBRANE_IDS_INIT.length; i++) {
-    const a = MEMBRANE_IDS_INIT[i];
-    const b = MEMBRANE_IDS_INIT[(i + 2) % MEMBRANE_IDS_INIT.length];
+  for (let i = 0; i < MEMBRANE_IDS.length; i++) {
+    const a = MEMBRANE_IDS[i];
+    const b = MEMBRANE_IDS[(i + 2) % MEMBRANE_IDS.length];
     for (let c = 0; c < STRUCTURAL_COPIES; c++) {
       elements.push({
         group: 'edges',
@@ -288,12 +306,11 @@
   // Radial-inner: the hero node → every non-membrane node other than the hero node.
   // 4× copies — firm pull toward the hero node. Combined with the RAF clamp
   // this reliably keeps inner nodes inside the pentagon.
-  const MEMBRANE_SET_INIT = new Set(MEMBRANE_IDS_INIT);
   const INNER_COPIES = 4;
   let innerIdx = 0;
-  atlas.nodes.forEach(n => {
+  nodes.forEach(n => {
     if (n.id === 'assistant-wren') return;
-    if (MEMBRANE_SET_INIT.has(n.id)) return;
+    if (MEMBRANE_SET.has(n.id)) return;
     for (let c = 0; c < INNER_COPIES; c++) {
       elements.push({
         group: 'edges',
@@ -531,9 +548,22 @@
   // --------------------------------------------------------
   // 7. Cytoscape init + layout (cola with size-proportional edges)
   // --------------------------------------------------------
+  // Cytoscape throws on an edge whose endpoint does not exist, which leaves
+  // a blank page. Drop such edges (a renamed hard-coded id above, or a typo
+  // in atlas.json) and say so in the console; tools/validate.js names them.
+  const nodeIdSet = new Set(nodes.map(n => n.id));
+  const drawable = elements.filter(el => {
+    if (el.group !== 'edges') return true;
+    const ok = nodeIdSet.has(el.data.source) && nodeIdSet.has(el.data.target);
+    if (!ok && el.data.type !== 'structural') {
+      console.warn(`atlas: edge ${el.data.source} -> ${el.data.target} skipped (unknown node)`);
+    }
+    return ok;
+  });
+
   const cy = cytoscape({
     container: document.getElementById('cy'),
-    elements,
+    elements: drawable,
     style,
     minZoom: 0.35,
     maxZoom: 2.8,
@@ -679,7 +709,7 @@
     // outward to its equilibrium (radial-inner + tier-cluster + real
     // edge forces). Visual effect: the cell's interior emerges from
     // the nucleus rather than appearing in pre-assigned positions.
-    atlas.nodes.forEach(n => {
+    nodes.forEach(n => {
       if (n.id === 'assistant-wren') return;
       if (MEMBRANE_SET.has(n.id)) return;
       const cyn = cy.getElementById(n.id);
@@ -1207,8 +1237,8 @@
 
   function showTooltip(n) {
     tooltip.innerHTML = `
-      <span class="tooltip-label">${n.data('label')}</span>
-      <span class="tooltip-tier">${n.data('tierName')}</span>
+      <span class="tooltip-label">${esc(n.data('label'))}</span>
+      <span class="tooltip-tier">${esc(n.data('tierName'))}</span>
     `;
     tooltip.classList.remove('hidden');
   }
@@ -1251,9 +1281,9 @@
       outgoing.forEach(e => {
         edgesHtml.push(`
           <div class="edge-item">
-            <span class="edge-verb">${e.data('type')}</span>
+            <span class="edge-verb">${esc(e.data('type'))}</span>
             →
-            <span class="edge-target">${e.target().data('label')}</span>
+            <span class="edge-target">${esc(e.target().data('label'))}</span>
           </div>
         `);
       });
@@ -1263,8 +1293,8 @@
       incoming.forEach(e => {
         edgesHtml.push(`
           <div class="edge-item">
-            <span class="edge-target">${e.source().data('label')}</span>
-            <span class="edge-verb">${e.data('type')}</span>
+            <span class="edge-target">${esc(e.source().data('label'))}</span>
+            <span class="edge-verb">${esc(e.data('type'))}</span>
             → this
           </div>
         `);
@@ -1275,7 +1305,7 @@
     const raw = atlas.nodes.find(x => x.id === n.data('id'));
     if (raw && raw.expand && raw.expand.source) {
       const sources = Array.isArray(raw.expand.source) ? raw.expand.source : [raw.expand.source];
-      panelExpand.innerHTML = `<strong>Live source:</strong><br>${sources.map(s => `<code>${s}</code>`).join('<br>')}`;
+      panelExpand.innerHTML = `<strong>Live source:</strong><br>${sources.map(s => `<code>${esc(s)}</code>`).join('<br>')}`;
     } else {
       panelExpand.innerHTML = '';
     }
@@ -1293,7 +1323,9 @@
     for (let i = 0; i < loop.path.length - 1; i++) {
       const a = loop.path[i];
       const b = loop.path[i + 1];
-      cy.edges(`[source = "${a}"][target = "${b}"]`).addClass('loop-active');
+      // Filter by id instead of a selector string: an id with a quote
+      // would otherwise break (or rewrite) the selector.
+      cy.edges().filter(e => e.source().id() === a && e.target().id() === b).addClass('loop-active');
     }
     loop.path.forEach(id => {
       const n = cy.getElementById(id);

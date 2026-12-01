@@ -300,6 +300,12 @@
       "flow": true
     },
     {
+      "source": "notes-digest",
+      "target": "assistant-wren",
+      "type": "reads",
+      "flow": true
+    },
+    {
       "source": "assistant-wren",
       "target": "notes-index",
       "type": "writes",
@@ -350,6 +356,12 @@
     {
       "source": "assistant-wren",
       "target": "area-garden",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "archive-transcripts",
       "type": "writes",
       "flow": true
     },
@@ -450,6 +462,12 @@
       "flow": true
     },
     {
+      "source": "archive-transcripts",
+      "target": "upkeep-cycle",
+      "type": "feeds",
+      "flow": true
+    },
+    {
       "source": "upkeep-cycle",
       "target": "notes-index",
       "type": "refreshes",
@@ -489,29 +507,25 @@
       "source": "notes-signals",
       "target": "found-profile",
       "type": "self-improvement",
-      "flow": true,
-      "loop": "self-improvement"
+      "flow": true
     },
     {
       "source": "notes-signals",
       "target": "found-priorities",
       "type": "self-improvement",
-      "flow": true,
-      "loop": "self-improvement"
+      "flow": true
     },
     {
       "source": "found-profile",
       "target": "notes-signals",
       "type": "self-improvement",
-      "flow": true,
-      "loop": "self-improvement"
+      "flow": true
     },
     {
       "source": "found-priorities",
       "target": "notes-signals",
       "type": "self-improvement",
-      "flow": true,
-      "loop": "self-improvement"
+      "flow": true
     }
   ],
   "loops": [
@@ -546,6 +560,7 @@
       "path": [
         "notes-signals",
         "found-profile",
+        "notes-signals",
         "found-priorities",
         "assistant-wren",
         "notes-signals"
