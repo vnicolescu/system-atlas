@@ -45,7 +45,7 @@ Edit `data/atlas.json`. It has four lists.
 | List | Each entry |
 |---|---|
 | `tiers` | an id from 1 to 9, a name, a colour, a description |
-| `nodes` | an id, a label, its tier, an icon name from `icons.js`, a description |
+| `nodes` | an id, a label, its tier, an icon name from `icons.js`, a description; optionally `glow`, `pulse` or `rotate` for a halo |
 | `edges` | a source, a target, a type from the nine above |
 | `loops` | an id, a label, a description, and a path of node ids |
 
@@ -58,7 +58,9 @@ node tools/validate.js data/atlas.json
 
 The checker names every edge that points at a missing node, every unknown tier, icon or edge type, and every step of a loop that has no edge under it.
 
-One limit: `atlas.js` places a few nodes by their id: the centre, the hubs and the outer ring. The ids are in constants near the top of that file (`HERO_NODES`, `HUB_NODES`, `MEMBRANE_IDS`). If you rename those nodes, change the ids there too. The checker tells you when one is missing.
+**The honest limit:** the layout knows the sample's nodes by their ids. Five constants in `atlas.js` name them: `HERO_NODES` (the centre), `HUB_NODES`, `MEMBRANE_IDS` (the outer ring), `SMALL_NODES` and `TIER_CLUSTERS`. Between them they name all 24.
+
+So there are two ways to make it yours. The easy one keeps the ids and the shape, and changes the labels, descriptions, tiers and edges: that needs the JSON file only. The full one changes the nodes themselves, and then you edit those five lists as well. The checker fails when an id that `atlas.js` expects is missing, so it tells you which.
 
 ## If a script or a model writes the data
 
