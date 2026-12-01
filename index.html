@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="atlas-shell">
+    <header id="atlas-header">
+      <div class="title-block">
+        <h1>System Atlas</h1>
+        <p class="subtitle">A personal system, drawn as a graph of nodes in tiers.</p>
+      </div>
+      <div class="meta-block">
+        <span class="meta-item" id="meta-generated">Generated</span>
+        <span class="meta-item" id="meta-nodes">24 nodes · 9 tiers</span>
+        <button id="btn-reset" class="ghost-btn" title="Re-run the layout">Reset layout</button>
+      </div>
+    </header>
+
+    <aside id="atlas-legend">
+      <h2>Tiers</h2>
+      <ul id="legend-list"></ul>
+
+      <h2 class="legend-h2-spaced">Edge Types</h2>
+      <ul id="edge-legend-list">
+        <li><span class="edge-swatch edge-reads"></span> reads</li>
+        <li><span class="edge-swatch edge-writes"></span> writes</li>
+        <li><span class="edge-swatch edge-surfaces"></span> surfaces</li>
+        <li><span class="edge-swatch edge-compresses-to"></span> compresses-to</li>
+        <li><span class="edge-swatch edge-grounds-in"></span> grounds-in</li>
+        <li><span class="edge-swatch edge-feeds"></span> feeds</li>
+        <li><span class="edge-swatch edge-refreshes"></span> refreshes</li>
+        <li><span class="edge-swatch edge-enables"></span> enables</li>
+        <li><span class="edge-swatch edge-self-improvement"></span> self-improvement</li>
+      </ul>
+
+      <h2 class="legend-h2-spaced">Closed Loops</h2>
+      <ul id="loop-list"></ul>
+
+      <p class="legend-footer">
+        Hover a node for its identity. Click to open its full description. Drag to rearrange. Scroll to zoom.
+      </p>
+    </aside>
+
+    <main id="cy">
+      <svg id="boundary-layer" class="boundary-overlay" aria-hidden="true">
+        <defs>
+          <linearGradient id="boundary-fill-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%"  stop-color="#FBF9F4" stop-opacity="0.0"/>
+            <stop offset="100%" stop-color="#E8E1CE" stop-opacity="0.35"/>
+          </linearGradient>
+        </defs>
+        <path id="boundary-path" d=""/>
+      </svg>
+      <div id="hero-outer-glow" class="outer-glow" aria-hidden="true"></div>
+      <svg id="flow-layer" class="flow-overlay" aria-hidden="true"></svg>
+    </main>
+
+    <aside id="detail-panel" class="detail-panel closed">
+      <button id="btn-close-panel" class="ghost-btn btn-close" aria-label="Close">×</button>
+      <div class="panel-content">
+        <span class="panel-tier-badge" id="panel-tier"></span>
+        <h2 id="panel-label"></h2>
+        <p id="panel-description"></p>
+        <div id="panel-edges"></div>
+        <div id="panel-expand"></div>
+      </div>
+    </aside>
+
+    <div id="node-tooltip" class="tooltip hidden"></div>
+  </div>
+
+  <script src="https://unpkg.com/cytoscape@3.30.2/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/layout-base@2.0.1/layout-base.js"></script>
+  <script src="https://unpkg.com/cose-base@2.2.0/cose-base.js"></script>
+  <script src="https://unpkg.com/cytoscape-fcose@2.2.0/cytoscape-fcose.js"></script>
+  <script src="https://unpkg.com/webcola@3.4.0/WebCola/cola.min.js"></script>
+  <script src="https://unpkg.com/cytoscape-cola@2.5.1/cytoscape-cola.js"></script>
+  <script src="icons.js"></script>
+  <script src="atlas.js"></script>
+</body>
+</html>

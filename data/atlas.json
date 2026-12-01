@@ -1,0 +1,555 @@
+{
+  "version": "1.0",
+  "generated": "2026-12-01",
+  "subject": "Wren",
+  "title": "System Atlas: sample system of Maria Hernandez (invented)",
+  "tiers": [
+    {
+      "id": 1,
+      "name": "Foundations",
+      "color": "#2C3E66",
+      "family": "indigo",
+      "description": "What she cares about and how the assistant should behave."
+    },
+    {
+      "id": 2,
+      "name": "Notes",
+      "color": "#3E6AA3",
+      "family": "blue",
+      "description": "Everything written down, from raw journal to short digest."
+    },
+    {
+      "id": 3,
+      "name": "In Motion",
+      "color": "#6B9AC4",
+      "family": "blue",
+      "description": "Open to-dos, this week's plan, the budget."
+    },
+    {
+      "id": 4,
+      "name": "Archive",
+      "color": "#5A6A7E",
+      "family": "blue",
+      "description": "Full records kept unchanged, for when the notes are not enough."
+    },
+    {
+      "id": 5,
+      "name": "Areas",
+      "color": "#C97F4C",
+      "family": "warm",
+      "description": "The parts of her life the work belongs to."
+    },
+    {
+      "id": 6,
+      "name": "Assistant",
+      "color": "#D9A64B",
+      "family": "gold",
+      "description": "The AI helper and the sessions that improve it."
+    },
+    {
+      "id": 7,
+      "name": "Views",
+      "color": "#B4BAC0",
+      "family": "grey",
+      "description": "The screens she uses to look at the same files."
+    },
+    {
+      "id": 8,
+      "name": "Upkeep",
+      "color": "#7FA88A",
+      "family": "sage",
+      "description": "Routines that keep the notes tidy."
+    },
+    {
+      "id": 9,
+      "name": "Outside Services",
+      "color": "#B06A45",
+      "family": "warm",
+      "description": "Services outside the notebook that the assistant can use."
+    }
+  ],
+  "nodes": [
+    {
+      "id": "found-charter",
+      "label": "Charter",
+      "tier": 1,
+      "icon": "settings",
+      "description": "A one-page note on how the assistant should work with her: short answers, ask before spending money, never book anything on a Sunday.",
+      "expand": null
+    },
+    {
+      "id": "found-profile",
+      "label": "Profile",
+      "tier": 1,
+      "icon": "user",
+      "description": "Who Maria is: a ceramicist who also teaches two evening classes. Lists what helps her focus and what tends to derail a week.",
+      "expand": null
+    },
+    {
+      "id": "found-principles",
+      "label": "Principles",
+      "tier": 1,
+      "icon": "book-open",
+      "description": "A few rules she keeps coming back to, such as \"finish one kiln load before starting the next\" and \"write it down the same day\".",
+      "expand": null
+    },
+    {
+      "id": "found-handbook",
+      "label": "Handbook",
+      "tier": 1,
+      "icon": "cpu",
+      "description": "How the notebook is organised: which folder holds what, and how notes move from journal to digest.",
+      "expand": null
+    },
+    {
+      "id": "found-priorities",
+      "label": "Priorities",
+      "tier": 1,
+      "icon": "target",
+      "description": "This season's three goals, in order: open the online shop, fill the spring course, get the vegetable beds ready.",
+      "expand": null
+    },
+    {
+      "id": "notes-index",
+      "label": "Index",
+      "tier": 2,
+      "icon": "share",
+      "description": "One page per person, project and place, each linked to the others. The centre of the notebook.",
+      "expand": "notes/index.md"
+    },
+    {
+      "id": "notes-journal",
+      "label": "Journal",
+      "tier": 2,
+      "icon": "clock",
+      "description": "Dated entries, one line per event. Nothing is edited after the day ends.",
+      "expand": "notes/journal.md"
+    },
+    {
+      "id": "notes-digest",
+      "label": "Digest",
+      "tier": 2,
+      "icon": "sparkles",
+      "description": "A short summary of where things stand, rewritten at the end of each session. The assistant reads it first.",
+      "expand": "notes/digest.md",
+      "pulse": true
+    },
+    {
+      "id": "notes-signals",
+      "label": "Signals",
+      "tier": 2,
+      "icon": "activity",
+      "description": "Open questions, habits she has noticed, and areas that are speeding up or stalling.",
+      "expand": [
+        "notes/questions.md",
+        "notes/habits.md"
+      ]
+    },
+    {
+      "id": "motion-todo",
+      "label": "To-do",
+      "tier": 3,
+      "icon": "check-square",
+      "description": "Open tasks grouped by area, each with a due date and a note on what blocks it.",
+      "expand": "plans/todo.md"
+    },
+    {
+      "id": "motion-weekly",
+      "label": "Week Plans",
+      "tier": 3,
+      "icon": "calendar",
+      "description": "One plan per week: what matters most and in what order. Old weeks are kept.",
+      "expand": "plans/weeks/"
+    },
+    {
+      "id": "motion-budget",
+      "label": "Budget",
+      "tier": 3,
+      "icon": "dollar-sign",
+      "description": "Income from sales and classes, material costs, money set aside for tax.",
+      "expand": "plans/budget.yaml"
+    },
+    {
+      "id": "archive-transcripts",
+      "label": "Transcripts",
+      "tier": 4,
+      "icon": "scroll",
+      "description": "Every conversation with the assistant, saved in full and listed by date. Used to check a note against what was actually said.",
+      "expand": "archive/index.yaml"
+    },
+    {
+      "id": "area-studio",
+      "label": "Studio",
+      "tier": 5,
+      "icon": "briefcase",
+      "description": "The ceramics practice: glaze tests, kiln schedule, orders from the online shop.",
+      "expand": "areas/studio/"
+    },
+    {
+      "id": "area-teaching",
+      "label": "Teaching",
+      "tier": 5,
+      "icon": "users",
+      "description": "The two evening classes at the community centre: lesson plans, the student list, materials to order.",
+      "expand": "areas/teaching/"
+    },
+    {
+      "id": "area-garden",
+      "label": "Garden",
+      "tier": 5,
+      "icon": "heart",
+      "description": "The allotment and the reading list. Work that pays nothing and keeps the rest going.",
+      "expand": "areas/garden/"
+    },
+    {
+      "id": "assistant-wren",
+      "label": "Wren",
+      "tier": 6,
+      "icon": "bot",
+      "description": "The assistant. It reads the foundations and the digest at the start of each session, helps with the day's work and writes back what changed.",
+      "expand": null,
+      "glow": true
+    },
+    {
+      "id": "assistant-builds",
+      "label": "Build Sessions",
+      "tier": 6,
+      "icon": "code",
+      "description": "Separate sessions that change the notebook itself, for example a new view or a better upkeep routine.",
+      "expand": null
+    },
+    {
+      "id": "view-board",
+      "label": "Board",
+      "tier": 7,
+      "icon": "layout-grid",
+      "description": "A task board that reads the to-do file and the budget.",
+      "expand": null
+    },
+    {
+      "id": "view-wiki",
+      "label": "Wiki",
+      "tier": 7,
+      "icon": "git-fork",
+      "description": "A note-linking app that shows the index pages and their links as a map.",
+      "expand": null
+    },
+    {
+      "id": "view-chat",
+      "label": "Chat",
+      "tier": 7,
+      "icon": "message-circle",
+      "description": "The conversation window where she talks to Wren.",
+      "expand": null
+    },
+    {
+      "id": "view-shell",
+      "label": "Shell",
+      "tier": 7,
+      "icon": "terminal",
+      "description": "Plain file access and version history for when the other views get in the way.",
+      "expand": null
+    },
+    {
+      "id": "upkeep-cycle",
+      "label": "Sweep + Restore",
+      "tier": 8,
+      "icon": "refresh-cw",
+      "description": "A nightly routine that tidies the notes and rewrites the digest, and a restore step for when she has been away for more than a week.",
+      "expand": null,
+      "rotate": true
+    },
+    {
+      "id": "outside-services",
+      "label": "Outside Services",
+      "tier": 9,
+      "icon": "plug",
+      "description": "Calendar, email, the shop platform and a weather feed for the garden.",
+      "expand": null
+    }
+  ],
+  "edges": [
+    {
+      "source": "found-charter",
+      "target": "assistant-wren",
+      "type": "reads",
+      "flow": true
+    },
+    {
+      "source": "found-profile",
+      "target": "assistant-wren",
+      "type": "reads",
+      "flow": true
+    },
+    {
+      "source": "found-principles",
+      "target": "assistant-wren",
+      "type": "reads",
+      "flow": true
+    },
+    {
+      "source": "found-handbook",
+      "target": "assistant-wren",
+      "type": "reads",
+      "flow": true
+    },
+    {
+      "source": "found-priorities",
+      "target": "assistant-wren",
+      "type": "reads",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "notes-index",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "notes-journal",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "notes-digest",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "notes-signals",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "motion-todo",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "motion-weekly",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "area-studio",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "area-teaching",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "assistant-wren",
+      "target": "area-garden",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "notes-index",
+      "target": "notes-digest",
+      "type": "compresses-to",
+      "flow": true
+    },
+    {
+      "source": "notes-journal",
+      "target": "notes-digest",
+      "type": "compresses-to",
+      "flow": true
+    },
+    {
+      "source": "notes-signals",
+      "target": "notes-digest",
+      "type": "compresses-to",
+      "flow": true
+    },
+    {
+      "source": "notes-index",
+      "target": "archive-transcripts",
+      "type": "grounds-in",
+      "flow": true
+    },
+    {
+      "source": "notes-journal",
+      "target": "archive-transcripts",
+      "type": "grounds-in",
+      "flow": true
+    },
+    {
+      "source": "notes-digest",
+      "target": "archive-transcripts",
+      "type": "grounds-in",
+      "flow": true
+    },
+    {
+      "source": "notes-signals",
+      "target": "archive-transcripts",
+      "type": "grounds-in",
+      "flow": true
+    },
+    {
+      "source": "view-board",
+      "target": "notes-index",
+      "type": "surfaces",
+      "flow": true
+    },
+    {
+      "source": "view-board",
+      "target": "motion-todo",
+      "type": "surfaces",
+      "flow": true
+    },
+    {
+      "source": "view-board",
+      "target": "motion-budget",
+      "type": "surfaces",
+      "flow": true
+    },
+    {
+      "source": "view-wiki",
+      "target": "notes-index",
+      "type": "surfaces",
+      "flow": true
+    },
+    {
+      "source": "view-chat",
+      "target": "assistant-wren",
+      "type": "surfaces",
+      "flow": true
+    },
+    {
+      "source": "view-shell",
+      "target": "archive-transcripts",
+      "type": "surfaces",
+      "flow": true
+    },
+    {
+      "source": "area-studio",
+      "target": "notes-index",
+      "type": "feeds",
+      "flow": true
+    },
+    {
+      "source": "area-teaching",
+      "target": "notes-index",
+      "type": "feeds",
+      "flow": true
+    },
+    {
+      "source": "area-garden",
+      "target": "notes-index",
+      "type": "feeds",
+      "flow": true
+    },
+    {
+      "source": "upkeep-cycle",
+      "target": "notes-index",
+      "type": "refreshes",
+      "flow": true
+    },
+    {
+      "source": "upkeep-cycle",
+      "target": "notes-journal",
+      "type": "refreshes",
+      "flow": true
+    },
+    {
+      "source": "upkeep-cycle",
+      "target": "notes-digest",
+      "type": "refreshes",
+      "flow": true
+    },
+    {
+      "source": "upkeep-cycle",
+      "target": "notes-signals",
+      "type": "refreshes",
+      "flow": true
+    },
+    {
+      "source": "outside-services",
+      "target": "assistant-wren",
+      "type": "enables",
+      "flow": true
+    },
+    {
+      "source": "assistant-builds",
+      "target": "view-board",
+      "type": "writes",
+      "flow": true
+    },
+    {
+      "source": "notes-signals",
+      "target": "found-profile",
+      "type": "self-improvement",
+      "flow": true,
+      "loop": "self-improvement"
+    },
+    {
+      "source": "notes-signals",
+      "target": "found-priorities",
+      "type": "self-improvement",
+      "flow": true,
+      "loop": "self-improvement"
+    },
+    {
+      "source": "found-profile",
+      "target": "notes-signals",
+      "type": "self-improvement",
+      "flow": true,
+      "loop": "self-improvement"
+    },
+    {
+      "source": "found-priorities",
+      "target": "notes-signals",
+      "type": "self-improvement",
+      "flow": true,
+      "loop": "self-improvement"
+    }
+  ],
+  "loops": [
+    {
+      "id": "work-loop",
+      "label": "The Work Loop",
+      "description": "An area produces news → the index records it → the digest summarises it → Wren plans the next step → the area moves on.",
+      "path": [
+        "area-studio",
+        "notes-index",
+        "notes-digest",
+        "assistant-wren",
+        "area-studio"
+      ]
+    },
+    {
+      "id": "memory-loop",
+      "label": "The Memory Loop",
+      "description": "A session is saved as a transcript → the nightly sweep tidies the notes → the digest is rewritten → the next session starts from the digest.",
+      "path": [
+        "archive-transcripts",
+        "upkeep-cycle",
+        "notes-digest",
+        "assistant-wren",
+        "archive-transcripts"
+      ]
+    },
+    {
+      "id": "self-improvement-loop",
+      "label": "The Self-Improvement Loop",
+      "description": "A habit is noticed in Signals → the profile is updated → priorities shift → Wren works differently.",
+      "path": [
+        "notes-signals",
+        "found-profile",
+        "found-priorities",
+        "assistant-wren",
+        "notes-signals"
+      ]
+    }
+  ]
+}

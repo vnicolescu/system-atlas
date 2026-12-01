@@ -1,0 +1,480 @@
+/* ============================================================
+   System Atlas — stylesheet
+   Editorial self-portrait of an agent-native personal system
+   ============================================================ */
+
+:root {
+  /* Paper + ink */
+  --paper: #FBF9F4;
+  --paper-deep: #F4F0E6;
+  --ink: #1F2330;
+  --ink-soft: #3C4253;
+  --ink-mute: #6B7180;
+  --hairline: #D9D3C6;
+  --shadow-soft: 0 4px 16px rgba(31, 35, 48, 0.06);
+  --shadow-raised: 0 12px 32px rgba(31, 35, 48, 0.12);
+
+  /* Tier palette — 4 hue families for clarity. Shades distinguish sub-tiers. */
+  --tier-1: #2C3E66;  /* Kernel         — deep indigo */
+  --tier-2: #3E6AA3;  /* Memory         — primary blue */
+  --tier-3: #6B9AC4;  /* State          — light blue */
+  --tier-4: #5A6A7E;  /* Ground truth   — slate-blue */
+  --tier-5: #C97F4C;  /* Domain         — warm amber */
+  --tier-6: #D9A64B;  /* Agent          — gold */
+  --tier-7: #B4BAC0;  /* Surfaces       — light grey */
+  --tier-8: #7FA88A;  /* Maintenance    — sage */
+  --tier-9: #B06A45;  /* External       — terracotta */
+
+  /* Edge colors — primary types vivid, secondary muted for hierarchy */
+  --edge-reads: #3E6AA3;
+  --edge-writes: #C97F4C;
+  --edge-compresses-to: #2C3E66;
+  --edge-self-improvement: #7256A8;
+  --edge-feeds: #C99158;
+  /* secondary — all close to a warm-neutral grey-blue, low visual priority */
+  --edge-surfaces: #B4BAC0;
+  --edge-grounds-in: #9AA6B4;
+  --edge-refreshes: #7FA88A;
+  --edge-enables: #B4BAC0;
+}
+
+/* ------------------------------------------------------------
+   Reset + base typography
+   ------------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  overflow: hidden;
+}
+h1, h2, h3 {
+  font-family: 'Fraunces', Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------
+   Layout shell — header / legend (left) / canvas / detail (right)
+   ------------------------------------------------------------ */
+#atlas-shell {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  grid-template-rows: 72px 1fr;
+  grid-template-areas:
+    "header  header"
+    "legend  canvas";
+  height: 100vh;
+  background: var(--paper);
+}
+
+#atlas-header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--hairline);
+  background: var(--paper);
+  z-index: 5;
+}
+.title-block h1 {
+  font-size: 22px;
+  line-height: 1;
+  color: var(--ink);
+}
+.title-block .subtitle {
+  margin: 4px 0 0 0;
+  font-size: 13px;
+  color: var(--ink-mute);
+  font-style: italic;
+}
+.meta-block {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.meta-item {
+  font-size: 12px;
+  color: var(--ink-mute);
+  letter-spacing: 0.02em;
+}
+
+.ghost-btn {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: transparent;
+  border: 1px solid var(--hairline);
+  padding: 7px 14px;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  letter-spacing: 0.02em;
+}
+.ghost-btn:hover {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+  background: var(--paper-deep);
+}
+
+/* ------------------------------------------------------------
+   Legend (left column)
+   ------------------------------------------------------------ */
+#atlas-legend {
+  grid-area: legend;
+  padding: 24px;
+  border-right: 1px solid var(--hairline);
+  background: var(--paper);
+  overflow-y: auto;
+  z-index: 3;
+}
+#atlas-legend h2 {
+  font-size: 11px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+  margin-bottom: 12px;
+}
+.legend-h2-spaced { margin-top: 28px !important; }
+#legend-list, #edge-legend-list, #loop-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#legend-list li, #edge-legend-list li, #loop-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  cursor: default;
+}
+.legend-subheader {
+  font-size: 9.5px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.14em !important;
+  color: var(--ink-mute) !important;
+  margin-top: 8px !important;
+  margin-bottom: 2px !important;
+  padding-top: 6px;
+  border-top: 1px dashed var(--hairline);
+}
+.legend-subheader:first-child {
+  border-top: none;
+  padding-top: 0;
+  margin-top: 0 !important;
+}
+.tier-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.edge-swatch {
+  display: inline-block;
+  width: 22px;
+  height: 2px;
+  flex-shrink: 0;
+  border-radius: 1px;
+}
+.edge-reads { background: var(--edge-reads); }
+.edge-writes { background: var(--edge-writes); }
+.edge-surfaces { background: var(--edge-surfaces); }
+.edge-compresses-to { background: var(--edge-compresses-to); }
+.edge-grounds-in { background: var(--edge-grounds-in); }
+.edge-feeds { background: var(--edge-feeds); }
+.edge-refreshes { background: var(--edge-refreshes); }
+.edge-enables { background: var(--edge-enables); }
+.edge-self-improvement { background: var(--edge-self-improvement); }
+
+#loop-list li {
+  cursor: pointer;
+  padding: 8px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: 3px;
+  background: var(--paper-deep);
+  transition: all 0.15s ease;
+}
+#loop-list li:hover {
+  background: #fff;
+  border-color: var(--ink-mute);
+}
+#loop-list .loop-label {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.legend-footer {
+  margin-top: 32px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  font-style: italic;
+  line-height: 1.6;
+}
+
+/* ------------------------------------------------------------
+   Cytoscape canvas
+   ------------------------------------------------------------ */
+#cy {
+  grid-area: canvas;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    ellipse at center,
+    var(--paper) 0%,
+    var(--paper-deep) 100%
+  );
+  position: relative;
+  overflow: hidden;
+}
+
+/* Feathered outer glow for the hero node — DOM overlay so we get real blur.
+   Position and opacity driven by atlas.js in a RAF loop. */
+.outer-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  /* Soft monochromatic gold glow — two-stop gradient, heavy blur,
+     no rainbow feathering, no sharp boundary. Calm breathing halo. */
+  background: radial-gradient(
+    circle,
+    rgba(217, 166, 75, 0.55) 0%,
+    rgba(217, 166, 75, 0.18) 50%,
+    rgba(217, 166, 75, 0) 85%
+  );
+  filter: blur(14px);
+  transform: translate(-9999px, -9999px);
+  width: 0;
+  height: 0;
+  z-index: 0;
+  will-change: transform, opacity, width, height;
+  mix-blend-mode: multiply;
+}
+
+/* Cell-membrane boundary drawn through the ring of surface+external
+   nodes. Sits behind everything (z-index 0), soft paper-tone fill,
+   barely-there stroke that signals boundary without demanding attention. */
+.boundary-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+.boundary-overlay #boundary-path {
+  fill: url(#boundary-fill-grad);
+  stroke: rgba(108, 114, 128, 0.28);
+  stroke-width: 1;
+  stroke-dasharray: 6 5;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  transition: opacity 240ms ease;
+}
+.boundary-overlay.dragging #boundary-path {
+  opacity: 0.25;  /* fade out while dragging so it doesn't distract */
+}
+
+/* Flow particles layer — SVG dots animated along edge paths to signal
+   information flow. Replaces the old dashed-offset animation which
+   produced ghost trails when cola was continuously resettling. */
+.flow-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+  overflow: visible;
+}
+.flow-overlay circle {
+  opacity: 0.85;
+  transition: opacity 180ms ease;
+}
+.flow-overlay.dimmed-flow circle:not(.loop-active-particle) {
+  opacity: 0.12;
+}
+
+/* Loop-active node halos — soft, monochromatic tier-color glow.
+   Low opacity + single-color gradient + stronger blur → no rainbow
+   feathering, no sharp boundary. Calm, clean emphasis. */
+.loop-halo {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(14px);
+  transform: translate(-9999px, -9999px);
+  width: 0;
+  height: 0;
+  z-index: 0;
+  will-change: transform, opacity, width, height;
+  transition: opacity 220ms ease;
+  mix-blend-mode: multiply;
+}
+
+/* ------------------------------------------------------------
+   Detail panel (slides in from the right on node click)
+   ------------------------------------------------------------ */
+.detail-panel {
+  position: fixed;
+  top: 72px;
+  right: 0;
+  bottom: 0;
+  width: 380px;
+  background: var(--paper);
+  border-left: 1px solid var(--hairline);
+  box-shadow: var(--shadow-raised);
+  overflow-y: auto;
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  z-index: 10;
+}
+.detail-panel.closed {
+  transform: translateX(100%);
+}
+.detail-panel .panel-content {
+  padding: 28px 32px 40px 32px;
+}
+.panel-tier-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  background: var(--paper-deep);
+  border-radius: 2px;
+  margin-bottom: 14px;
+  color: var(--ink-soft);
+}
+#panel-label {
+  font-size: 28px;
+  line-height: 1.15;
+  margin-bottom: 16px;
+  color: var(--ink);
+}
+#panel-description {
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+  margin: 0 0 24px 0;
+}
+#panel-edges {
+  border-top: 1px solid var(--hairline);
+  padding-top: 18px;
+  font-size: 12.5px;
+  color: var(--ink-mute);
+}
+#panel-edges h3 {
+  font-family: 'Inter', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-mute);
+  margin-bottom: 10px;
+}
+.edge-item {
+  padding: 6px 0;
+  color: var(--ink-soft);
+}
+.edge-item .edge-verb {
+  font-style: italic;
+  color: var(--ink-mute);
+}
+.edge-item .edge-target {
+  color: var(--ink);
+  font-weight: 500;
+}
+#panel-expand {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hairline);
+  font-size: 12px;
+  color: var(--ink-mute);
+  font-family: 'Inter', monospace;
+}
+.btn-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  font-size: 22px;
+  line-height: 1;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ------------------------------------------------------------
+   Tooltip (hover on node)
+   ------------------------------------------------------------ */
+.tooltip {
+  position: fixed;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px;
+  font-size: 12px;
+  border-radius: 3px;
+  pointer-events: none;
+  z-index: 20;
+  max-width: 280px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-raised);
+}
+.tooltip.hidden {
+  display: none;
+}
+.tooltip-label {
+  font-weight: 600;
+  margin-bottom: 3px;
+  display: block;
+}
+.tooltip-tier {
+  font-size: 10.5px;
+  opacity: 0.7;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ------------------------------------------------------------
+   Responsive — collapse legend on small screens
+   ------------------------------------------------------------ */
+@media (max-width: 900px) {
+  #atlas-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: 72px auto 1fr;
+    grid-template-areas:
+      "header"
+      "legend"
+      "canvas";
+  }
+  #atlas-legend {
+    max-height: 220px;
+  }
+  .detail-panel {
+    width: 100%;
+  }
+}
